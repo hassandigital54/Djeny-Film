@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinema Prive - Djeny</title>
+  <meta name="description" content="Une projection privee pour Djeny.">
+  <link rel="preconnect" href="https://image.noelshack.com">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07070a;
+      --ink: #fff8e8;
+      --muted: #d7c8a7;
+      --gold: #f8d06a;
+      --rose: #ff7aa8;
+      --wine: #5c1028;
+      --green: #74d6a3;
+      --panel: rgba(14, 12, 18, 0.78);
+      --line: rgba(248, 208, 106, 0.26);
+      --shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 122, 168, 0.17), transparent 30rem),
+        radial-gradient(circle at 84% 8%, rgba(248, 208, 106, 0.17), transparent 28rem),
+        linear-gradient(180deg, #07070a 0%, #120714 48%, #07070a 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px) 0 0 / 7px 7px,
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 5px);
+      mix-blend-mode: soft-light;
+      opacity: 0.35;
+    }
+
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      z-index: 20;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--rose), var(--green));
+      box-shadow: 0 0 24px rgba(248, 208, 106, 0.8);
+    }
+
+    .hero {
+      min-height: 100svh;
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 34px 18px 70px;
+      isolation: isolate;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 26vw;
+      z-index: -1;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.2) 0 24px, rgba(255,255,255,0.035) 24px 28px),
+        linear-gradient(90deg, rgba(64, 5, 23, 0.88), rgba(15, 4, 10, 0.68));
+      filter: drop-shadow(0 0 35px rgba(0,0,0,0.6));
+    }
+
+    .hero::before { left: 0; transform-origin: left; animation: curtainLeft 1.5s ease-out both; }
+    .hero::after { right: 0; transform-origin: right; animation: curtainRight 1.5s ease-out both; }
+
+    @keyframes curtainLeft { from { transform: translateX(0); } to { transform: translateX(-45%); } }
+    @keyframes curtainRight { from { transform: translateX(0); } to { transform: translateX(45%); } }
+
+    .stage {
+      width: min(1120px, 100%);
+      display: grid;
+      grid-template-columns: minmax(0, 1.03fr) minmax(280px, 0.82fr);
+      align-items: center;
+      gap: clamp(22px, 5vw, 70px);
+    }
+
+    .ticket {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 10px 14px;
+      border: 1px dashed rgba(248, 208, 106, 0.55);
+      border-radius: 999px;
+      color: var(--gold);
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .spark {
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      background: var(--gold);
+      box-shadow: 0 0 18px var(--gold);
+    }
+
+    h1 {
+      margin: 22px 0 12px;
+      max-width: 10ch;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(4rem, 13vw, 10.4rem);
+      line-height: 0.86;
+      letter-spacing: 0;
+      text-shadow: 0 16px 42px rgba(0, 0, 0, 0.75);
+    }
+
+    .lead {
+      max-width: 660px;
+      color: var(--muted);
+      font-size: clamp(1.02rem, 2.25vw, 1.35rem);
+      line-height: 1.75;
+    }
+
+    .lead strong { color: #fff; font-weight: 700; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      min-height: 48px;
+      padding: 0 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      color: #140b03;
+      background: linear-gradient(135deg, #fff3ba, var(--gold) 45%, #ff9dbd);
+      box-shadow: 0 14px 38px rgba(248, 208, 106, 0.28);
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn.secondary {
+      color: var(--ink);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: none;
+    }
+
+    .poster {
+      position: relative;
+      min-height: 560px;
+      display: grid;
+      place-items: center;
+      perspective: 900px;
+    }
+
+    .poster-card {
+      width: min(390px, 82vw);
+      aspect-ratio: 0.72;
+      border: 1px solid rgba(248, 208, 106, 0.35);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      transform: rotateY(-8deg) rotateZ(1deg);
+      box-shadow: var(--shadow), 0 0 70px rgba(248, 208, 106, 0.18);
+      background: #111;
+    }
+
+    .poster-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.08) contrast(1.04);
+    }
+
+    .poster-card::after {
+      content: "DJENY";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 50px 22px 22px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 7vw, 4rem);
+      background: linear-gradient(transparent, rgba(0,0,0,0.86));
+      text-shadow: 0 8px 20px rgba(0,0,0,0.8);
+    }
+
+    .reel {
+      position: absolute;
+      inset: auto 0 20px auto;
+      width: 168px;
+      border-radius: 14px;
+      padding: 10px;
+      background: rgba(0,0,0,0.62);
+      border: 1px solid rgba(255,255,255,0.14);
+      transform: rotate(5deg);
+      backdrop-filter: blur(12px);
+    }
+
+    .reel img {
+      aspect-ratio: 1;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 9px;
+    }
+
+    .section {
+      padding: clamp(70px, 11vw, 130px) 18px;
+      position: relative;
+    }
+
+    .wrap {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    .kicker {
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.1rem, 6vw, 5.8rem);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(26px, 5vw, 72px);
+      align-items: end;
+    }
+
+    .bigline {
+      font-size: clamp(1.08rem, 2.2vw, 1.45rem);
+      line-height: 1.8;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .quote-wall {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 42px;
+    }
+
+    .quote {
+      min-height: 158px;
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border-radius: 8px;
+      color: #fff3d2;
+      line-height: 1.55;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.24);
+    }
+
+    .quote b {
+      display: block;
+      color: var(--rose);
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 1fr;
+      grid-auto-rows: minmax(220px, 31vw);
+      max-height: 820px;
+      gap: 12px;
+    }
+
+    .frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 208, 106, 0.22);
+      background: #111;
+      box-shadow: 0 22px 70px rgba(0,0,0,0.42);
+    }
+
+    .frame:first-child { grid-row: span 2; }
+    .frame:nth-child(4) { grid-column: span 2; }
+
+    .frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 800ms ease, filter 800ms ease;
+    }
+
+    .frame:hover img { transform: scale(1.055); filter: saturate(1.15); }
+
+    .frame span {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      right: 14px;
+      padding: 12px 14px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.58);
+      border: 1px solid rgba(255,255,255,0.13);
+      color: #fff8e8;
+      font-size: 0.88rem;
+      backdrop-filter: blur(12px);
+    }
+
+    .scene {
+      display: grid;
+      grid-template-columns: minmax(270px, 0.92fr) minmax(0, 1.08fr);
+      gap: clamp(24px, 5vw, 74px);
+      align-items: center;
+      min-height: 78svh;
+    }
+
+    .scene:nth-child(even) .scene-photo { order: 2; }
+
+    .scene-photo {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 520px;
+      border: 1px solid rgba(248, 208, 106, 0.23);
+      box-shadow: var(--shadow);
+    }
+
+    .scene-photo img {
+      width: 100%;
+      height: 100%;
+      min-height: 520px;
+      object-fit: cover;
+    }
+
+    .scene-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.65));
+    }
+
+    .scene-text {
+      padding: clamp(4px, 2vw, 22px);
+    }
+
+    .scene-no {
+      color: var(--rose);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.78rem;
+      margin-bottom: 14px;
+    }
+
+    .scene-text p {
+      color: var(--muted);
+      line-height: 1.86;
+      font-size: 1.05rem;
+      margin: 0 0 16px;
+    }
+
+    .scene-text .punch {
+      color: #fff;
+      font-size: clamp(1.35rem, 2.8vw, 2.2rem);
+      line-height: 1.32;
+      font-family: Georgia, "Times New Roman", serif;
+      margin-bottom: 22px;
+    }
+
+    .marquee {
+      display: flex;
+      gap: 14px;
+      overflow: hidden;
+      padding: 18px 0;
+      border-block: 1px solid rgba(248, 208, 106, 0.24);
+      background: rgba(0,0,0,0.18);
+      white-space: nowrap;
+    }
+
+    .marquee div {
+      display: flex;
+      gap: 14px;
+      animation: roll 24s linear infinite;
+    }
+
+    .marquee span {
+      color: var(--gold);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.4rem, 4vw, 3rem);
+    }
+
+    @keyframes roll { to { transform: translateX(-50%); } }
+
+    .finale {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 82px 18px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.22), rgba(0,0,0,0.74)),
+        url("https://image.noelshack.com/fichiers/2026/25/3/1781718087-img-20260617-wa0058.jpg") center / cover fixed;
+    }
+
+    .finale-box {
+      width: min(850px, 100%);
+      padding: clamp(28px, 7vw, 70px);
+      background: rgba(0,0,0,0.66);
+      border: 1px solid rgba(248, 208, 106, 0.32);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .finale h2 {
+      font-size: clamp(2.6rem, 9vw, 7.2rem);
+      margin-bottom: 22px;
+    }
+
+    .finale p {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: clamp(1rem, 2.2vw, 1.28rem);
+      margin: 0 auto 18px;
+      max-width: 710px;
+    }
+
+    .love {
+      margin-top: 34px;
+      color: #fff;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.4rem, 8vw, 6rem);
+      line-height: 1;
+      text-shadow: 0 0 30px rgba(255, 122, 168, 0.52);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 850ms ease, transform 850ms ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sound {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 30;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.62);
+      color: var(--gold);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      font-size: 1.1rem;
+    }
+
+    @media (max-width: 900px) {
+      .stage,
+      .intro,
+      .scene {
+        grid-template-columns: 1fr;
+      }
+
+      .poster { min-height: auto; padding-top: 10px; }
+      .poster-card { width: min(360px, 90vw); transform: none; }
+      .reel { right: 4px; width: 130px; }
+      .quote-wall { grid-template-columns: 1fr; }
+      .gallery {
+        grid-template-columns: 1fr 1fr;
+        grid-auto-rows: minmax(210px, 58vw);
+        max-height: none;
+      }
+      .frame:first-child,
+      .frame:nth-child(4) { grid-column: auto; grid-row: auto; }
+      .scene:nth-child(even) .scene-photo { order: 0; }
+      .scene-photo,
+      .scene-photo img { min-height: 440px; }
+      .finale { background-attachment: scroll; }
+    }
+
+    @media (max-width: 560px) {
+      .hero { padding-inline: 14px; }
+      .ticket { font-size: 0.68rem; letter-spacing: 0.1em; }
+      .actions { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      .gallery { grid-template-columns: 1fr; }
+      .scene-photo,
+      .scene-photo img { min-height: 390px; }
+      .quote { min-height: auto; }
+      .frame span { border-radius: 8px; }
+      .finale-box { border-radius: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+  <button class="sound" id="sound" aria-label="Activer l'ambiance">♪</button>
+
+  <header class="hero" id="top">
+    <div class="stage">
+      <div class="copy reveal">
+        <div class="ticket"><span class="spark"></span> Projection privee - une seule invitee</div>
+        <h1>Djeny</h1>
+        <p class="lead">
+          Ce soir, la salle s'eteint pour le monde entier et la lumiere se pose sur toi.
+          Entre doucement, <strong>mon exception</strong>. Chaque scene a ete pensee pour te rappeler
+          que certaines personnes ne passent pas dans une vie comme les autres.
+        </p>
+        <div class="actions">
+          <a class="btn" href="#film">Entrer dans le voyage</a>
+          <a class="btn secondary" href="#final">Voir le mot final</a>
+        </div>
+      </div>
+
+      <div class="poster reveal">
+        <div class="poster-card">
+          <img src="https://image.noelshack.com/fichiers/2026/25/3/1781716901-img-20260617-wa0090.jpg" alt="Djeny, affiche du film">
+        </div>
+        <div class="reel">
+          <img src="https://image.noelshack.com/fichiers/2026/25/3/1781716922-img-20260617-wa0091.jpg" alt="Petit souvenir de Djeny">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="film">
+    <section class="section">
+      <div class="wrap intro reveal">
+        <div>
+          <div class="kicker">Cinema Prive presente</div>
+          <h2>La fille qui fait changer la lumiere.</h2>
+        </div>
+        <p class="bigline">
+      Djeny, il y a des beautes qu'on remarque vite, et il y a des presences qui restent longtemps.
+      Toi, tu as les deux. Un visage qui attire le regard, une douceur qui calme l'atmosphere,
+      et ce petit quelque chose impossible a expliquer sans sourire. Ma queen, tu n'es pas une simple scene:
+      tu es le moment qu'on attend sans savoir qu'on l'attendait.
+        </p>
+      </div>
+
+      <div class="wrap quote-wall">
+        <div class="quote reveal"><b>Mon exception</b>Tu n'es pas une fille qu'on compare. Tu es le genre de personne qui cree sa propre categorie.</div>
+        <div class="quote reveal"><b>Ma perle</b>Il y a dans tes photos une elegance tranquille, comme si meme le hasard savait qu'il devait bien faire les choses avec toi.</div>
+        <div class="quote reveal"><b>Ma future miss</b>Ce n'est pas seulement ton style. C'est ta facon d'exister dans le cadre, simple, belle, presque impossible a ignorer.</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap gallery reveal">
+        <div class="frame"><img src="https://image.noelshack.com/fichiers/2026/25/3/1781716901-img-20260617-wa0090.jpg" alt="Djeny"><span>Scene d'ouverture: le regard qui arrete le bruit.</span></div>
+        <div class="frame"><img src="https://image.noelshack.com/fichiers/2026/25/3/1781716922-img-20260617-wa0091.jpg" alt="Djeny"><span>Plan lumiere: ma perle.</span></div>
+        <div class="frame"><img src="https://image.noelshack.com/fichiers/2026/25/3/1781716936-img-20260617-wa0088.jpg" alt="Djeny"><span>Plan sourire: future miss.</span></div>
+        <div class="frame"><img src="https://image.noelshack.com/fichiers/2026/25/3/1781718068-img-20260617-wa0093.jpg" alt="Djeny"><span>Le moment ou le film devient evident.</span></div>
+        <div class="frame"><img src="https://image.noelshack.com/fichiers/2026/25/3/1781718087-img-20260617-wa0058.jpg" alt="Djeny"><span>Dernier plan avant le coeur.</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap scene reveal">
+        <div class="scene-photo">
+          <img src="https://image.noelshack.com/fichiers/2026/25/3/1781716936-img-20260617-wa0088.jpg" alt="Djeny dans la scene de la fleur">
+        </div>
+        <div class="scene-text">
+          <div class="scene-no">Scene 1 - La fleur</div>
+          <p class="punch">Aujourd'hui j'ai vu une tres belle fleur.</p>
+          <p>Pendant quelques secondes, je me suis arrete pour l'admirer. Elle avait cette beaute douce qui fait ralentir les pas, le genre de chose qui rend une journee plus calme.</p>
+          <p>Et puis je me suis rappele que j'avais deja vu plus beau... dans tes photos. C'est dji dji hein, mais c'est sorti du coeur.</p>
+          <p>Djeny, il y a des fleurs qui decorent une route. Et puis il y a toi, mon exception, qui peux decorer une pensee entiere.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div>
+        <span>mon exception</span><span>ma perle</span><span>ma queen</span><span>ma future miss</span><span>Djeny</span>
+        <span>mon exception</span><span>ma perle</span><span>ma queen</span><span>ma future miss</span><span>Djeny</span>
+      </div>
+      <div>
+        <span>mon exception</span><span>ma perle</span><span>ma queen</span><span>ma future miss</span><span>Djeny</span>
+        <span>mon exception</span><span>ma perle</span><span>ma queen</span><span>ma future miss</span><span>Djeny</span>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="wrap scene reveal">
+        <div class="scene-photo">
+          <img src="https://image.noelshack.com/fichiers/2026/25/3/1781718068-img-20260617-wa0093.jpg" alt="Djeny, scene elegance">
+        </div>
+        <div class="scene-text">
+          <div class="scene-no">Scene 2 - Ce que tu degages</div>
+          <p class="punch">Tu as une beaute qui ne force rien, mais qui gagne quand meme.</p>
+          <p>Ce n'est pas seulement une question de photo. C'est une energie. Une presence. Cette facon d'etre dans une image comme si le cadre avait ete cree pour toi.</p>
+          <p>Ma perle, certaines personnes ont besoin de bruit pour exister. Toi, meme dans le silence, tu prends de la place dans la tete. C'est calme, c'est classe, c'est dangereux pour le coeur.</p>
+          <p>Quand on te regarde, on comprend que l'elegance n'a pas toujours besoin de parler fort.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap scene reveal">
+        <div class="scene-photo">
+          <img src="https://image.noelshack.com/fichiers/2026/25/3/1781718087-img-20260617-wa0058.jpg" alt="Djeny, scene future miss">
+        </div>
+        <div class="scene-text">
+          <div class="scene-no">Scene 3 - Future miss</div>
+          <p class="punch">Si la beaute etait un concours, toi tu ne viendrais pas participer. Tu viendrais fermer le debat.</p>
+          <p>Ma future miss, tu as ce melange rare: jolie sans effort, douce sans calcul, remarquable sans forcer. Et le plus fort, c'est que chaque photo donne l'impression qu'il manque encore quelque chose: te voir en vrai.</p>
+          <p>J'aurais pu t'envoyer un simple message. Mais une fille comme toi merite une salle qui s'allume, un film qui commence, et des mots qui prennent leur temps.</p>
+          <p>Parce que certaines personnes ne meritent pas une phrase vite faite. Elles meritent une projection privee.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="finale" id="final">
+    <div class="finale-box reveal">
+      <div class="kicker">Generique de coeur</div>
+      <h2>Djeny, ce lien etait juste pour toi.</h2>
+      <p>
+        Pas pour impressionner tout le monde. Pas pour faire semblant. Juste pour te dire,
+        avec un peu de cinema et beaucoup de sincerite, que tu as quelque chose de rare.
+      </p>
+      <p>
+        Garde cette projection comme un petit endroit secret: un instant ou quelqu'un a transforme
+        tes photos en voyage parce que ton sourire le meritait, parce que ta presence le meritait,
+        et parce que mon exception ne meritait pas un message ordinaire.
+      </p>
+      <div class="love">Je t'aime mon exception.</div>
+    </div>
+  </section>
+
+  <script>
+    const progress = document.querySelector("#progress");
+    const reveals = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.14 });
+
+    reveals.forEach((item) => observer.observe(item));
+
+    addEventListener("scroll", () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const value = max > 0 ? (scrollY / max) * 100 : 0;
+      progress.style.width = value + "%";
+    }, { passive: true });
+
+    let audioCtx;
+    let oscillator;
+    let gain;
+    const sound = document.querySelector("#sound");
+
+    sound.addEventListener("click", () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        oscillator = audioCtx.createOscillator();
+        gain = audioCtx.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = 196;
+        gain.gain.value = 0.025;
+        oscillator.connect(gain);
+        gain.connect(audioCtx.destination);
+        oscillator.start();
+        sound.textContent = "♫";
+      } else {
+        const isOn = gain.gain.value > 0;
+        gain.gain.value = isOn ? 0 : 0.025;
+        sound.textContent = isOn ? "♪" : "♫";
+      }
+    });
+  </script>
+</body>
+</html>
